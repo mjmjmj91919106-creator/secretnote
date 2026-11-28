@@ -495,6 +495,12 @@
       font-weight: 600;
     }
 
+    /* 끌어서 순서 바꾸기 표시 */
+    .tree-item.dragging { opacity: 0.45; }
+    .tree-item.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+    .tree-item.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+    .tree-item.drop-inside { background: var(--bg-active); outline: 1.5px dashed var(--accent); outline-offset: -2px; }
+
     .tree-toggle {
       width: 18px;
       height: 18px;
@@ -738,6 +744,17 @@
     .sync-status-btn.is-error {
       color: var(--danger);
       background: var(--danger-soft);
+    }
+
+    .sync-status-btn.is-off {
+      color: #b45309;
+      background: #fef3c7;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .sync-status-btn.is-off {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.15);
     }
 
     .sync-status-btn.is-error:hover {
@@ -2837,6 +2854,7 @@
             trashed: Boolean(p.trashed),
             trashedAt: typeof p.trashedAt === 'number' ? p.trashedAt : null,
             collapsed: Boolean(p.collapsed),
+            ...(typeof p.order === 'number' && Number.isFinite(p.order) ? { order: p.order } : {}),
             blocks
           });
         }
@@ -3287,6 +3305,7 @@
             trashed: Boolean(p.trashed),
             trashedAt: p.trashedAt || null,
             collapsed: Boolean(p.collapsed),
+            order: typeof p.order === 'number' ? p.order : null,
             blocks: p.blocks || []
           }));
         const sortedTombstones = {};
@@ -3519,9 +3538,16 @@
         const connected = hasSyncSession();
         const unlocked = Boolean(cryptoKey && vaultData);
 
-        if (!connected || !unlocked) {
+        if (!unlocked) {
           syncStatusBtn.classList.add('hidden');
+        } else if (!connected) {
+          // 동기화 로그인이 안 된 상태: 눈에 띄게 경고 (눌러서 설정 열기)
+          syncStatusBtn.classList.remove('hidden', 'is-synced', 'is-syncing', 'is-offline', 'is-error');
+          syncStatusBtn.classList.add('is-off');
+          syncStatusBtn.textContent = '⚠️ 동기화 꺼짐';
+          syncStatusBtn.title = '이 기기는 동기화에 로그인되어 있지 않아요. 눌러서 로그인하세요.';
         } else {
+          syncStatusBtn.classList.remove('is-off');
           syncStatusBtn.classList.remove('hidden', 'is-synced', 'is-syncing', 'is-offline', 'is-error');
           if (!navigator.onLine && syncStatus !== 'error') {
             syncStatusBtn.textContent = '☁️ 오프라인';
@@ -4240,8 +4266,75 @@
         return vaultData.pages.filter((p) => p.trashed);
       }
 
+      // 사이드바 정렬 키: order가 있으면 order, 없으면 만든 시각
+      function pageSortKey(p) {
+        return typeof p.order === 'number' ? p.order : (p.createdAt || 0);
+      }
+
       function getChildPages(parentId) {
-        return getLivePages().filter((p) => p.parentId === parentId);
+        return getLivePages()
+          .filter((p) => p.parentId === parentId)
+          .sort((a, b) => pageSortKey(a) - pageSortKey(b) || String(a.id).localeCompare(String(b.id)));
+      }
+
+      function isDescendantOf(pageId, ancestorId) {
+        let cur = getPageById(pageId);
+        const seen = new Set();
+        while (cur && cur.parentId && !seen.has(cur.id)) {
+          if (cur.parentId === ancestorId) return true;
+          seen.add(cur.id);
+          cur = getPageById(cur.parentId);
+        }
+        return false;
+      }
+
+      // 페이지 옮기기: position = 'before' | 'after' (target 형제로) | 'inside' (target 하위 맨 끝)
+      function movePageTo(pageId, targetId, position) {
+        const page = getPageById(pageId);
+        const target = getPageById(targetId);
+        if (!page || !target || pageId === targetId) return;
+        if (isDescendantOf(targetId, pageId)) {
+          showToast('페이지를 자기 하위 페이지 안으로 옮길 수는 없어요.');
+          return;
+        }
+        let newParent;
+        let newOrder;
+        if (position === 'inside') {
+          newParent = target.id;
+          const kids = getChildPages(target.id).filter((p) => p.id !== pageId);
+          newOrder = kids.length ? pageSortKey(kids[kids.length - 1]) + 1000 : Date.now();
+          if (target.collapsed) {
+            target.collapsed = false;
+            target.updatedAt = Date.now();
+          }
+        } else {
+          newParent = target.parentId || null;
+          const siblings = getChildPages(newParent).filter((p) => p.id !== pageId);
+          const idx = siblings.findIndex((p) => p.id === target.id);
+          const insertAt = position === 'before' ? idx : idx + 1;
+          const prev = siblings[insertAt - 1];
+          const next = siblings[insertAt];
+          if (prev && next) newOrder = (pageSortKey(prev) + pageSortKey(next)) / 2;
+          else if (prev) newOrder = pageSortKey(prev) + 1000;
+          else if (next) newOrder = pageSortKey(next) - 1000;
+          else newOrder = Date.now();
+        }
+        page.parentId = newParent;
+        page.order = newOrder;
+        page.updatedAt = Date.now();
+        renderSidebar();
+        scheduleSave();
+      }
+
+      // 같은 부모 안에서 한 칸 위/아래로
+      function movePageStep(pageId, dir) {
+        const page = getPageById(pageId);
+        if (!page) return;
+        const siblings = getChildPages(page.parentId || null);
+        const idx = siblings.findIndex((p) => p.id === pageId);
+        const neighbor = siblings[idx + dir];
+        if (!neighbor) return;
+        movePageTo(pageId, neighbor.id, dir < 0 ? 'before' : 'after');
       }
 
       function collectDescendantIds(rootId) {
@@ -4382,6 +4475,8 @@
         scheduleSave(false);
       }
 
+      let treeDragId = null;
+
       function renderSidebar() {
         if (!vaultData) return;
 
@@ -4471,8 +4566,66 @@
               movePageToTrash(page.id);
             });
 
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'tree-action-btn';
+            upBtn.textContent = '↑';
+            upBtn.title = '위로 옮기기';
+            upBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              movePageStep(page.id, -1);
+            });
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'tree-action-btn';
+            downBtn.textContent = '↓';
+            downBtn.title = '아래로 옮기기';
+            downBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              movePageStep(page.id, 1);
+            });
+
+            actions.appendChild(upBtn);
+            actions.appendChild(downBtn);
             actions.appendChild(addChildBtn);
             actions.appendChild(delBtn);
+
+            // 끌어서 순서 바꾸기 (위/아래 가장자리 = 앞/뒤, 가운데 = 하위 페이지로)
+            row.draggable = true;
+            row.addEventListener('dragstart', (ev) => {
+              treeDragId = page.id;
+              ev.dataTransfer.effectAllowed = 'move';
+              ev.dataTransfer.setData('text/plain', page.id);
+              row.classList.add('dragging');
+            });
+            row.addEventListener('dragend', () => {
+              treeDragId = null;
+              row.classList.remove('dragging');
+              pageTree.querySelectorAll('.drop-before, .drop-after, .drop-inside')
+                .forEach((el) => el.classList.remove('drop-before', 'drop-after', 'drop-inside'));
+            });
+            row.addEventListener('dragover', (ev) => {
+              if (!treeDragId || treeDragId === page.id) return;
+              ev.preventDefault();
+              const rect = row.getBoundingClientRect();
+              const y = (ev.clientY - rect.top) / rect.height;
+              const pos = y < 0.3 ? 'before' : (y > 0.7 ? 'after' : 'inside');
+              row.classList.remove('drop-before', 'drop-after', 'drop-inside');
+              row.classList.add('drop-' + pos);
+              row.dataset.dropPos = pos;
+            });
+            row.addEventListener('dragleave', () => {
+              row.classList.remove('drop-before', 'drop-after', 'drop-inside');
+            });
+            row.addEventListener('drop', (ev) => {
+              ev.preventDefault();
+              const pos = row.dataset.dropPos || 'after';
+              row.classList.remove('drop-before', 'drop-after', 'drop-inside');
+              const dragged = treeDragId;
+              treeDragId = null;
+              if (dragged && dragged !== page.id) movePageTo(dragged, page.id, pos);
+            });
 
             row.appendChild(toggleBtn);
             row.appendChild(iconSpan);
@@ -6404,6 +6557,11 @@
 
         // 상단 동기화 상태 버튼
         syncStatusBtn.addEventListener('click', () => {
+          if (!hasSyncSession()) {
+            populateSettingsSyncFields();
+            openModal(modalSettings);
+            return;
+          }
           if (syncStatus === 'error') {
             openSyncErrorModal();
           } else if (!navigator.onLine || syncStatus === 'offline') {

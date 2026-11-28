@@ -1,4 +1,4 @@
-const CACHE_NAME = 'secretnote-v1';
+const CACHE_NAME = 'secretnote-v2';
 const APP_ASSETS = [
   './',
   './index.html',
