@@ -1,4 +1,4 @@
-const CACHE_NAME = 'secretnote-v2';
+const CACHE_NAME = 'secretnote-v3';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -59,8 +59,9 @@ self.addEventListener('fetch', (event) => {
 
   // 문서 내비게이션은 네트워크 우선, 오프라인 시 캐시된 index.html 반환
   if (req.mode === 'navigate') {
+    // cache: 'no-store' → 브라우저 HTTP 캐시(GitHub 10분)를 건너뛰고 항상 최신 앱을 받음
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-store', credentials: 'same-origin' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="낙서장">
+  <meta name="apple-mobile-web-app-title" content="털업털업">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <title>비밀 낙서장</title>
+  <title>털업털업</title>
   <style>
     /* =========================================================
        테마 변수 (노션 스타일 라이트 / 다크 모드)
@@ -1766,7 +1766,7 @@
     <div class="lock-card">
       <div class="lock-logo">🔐</div>
       <h1 class="lock-title" id="lock-title">비밀번호 입력</h1>
-      <p class="lock-subtitle" id="lock-subtitle">낙서장을 열려면 비밀번호를 입력해 주세요.</p>
+      <p class="lock-subtitle" id="lock-subtitle">털업털업을 열려면 비밀번호를 입력해 주세요.</p>
       <div class="lock-notice-banner hidden" id="lock-notice-banner"></div>
 
       <form id="lock-form" autocomplete="off">
@@ -1791,7 +1791,7 @@
       </p>
 
       <div class="lock-footer-actions hidden" id="lock-cloud-restore-wrap">
-        <button type="button" class="btn btn-secondary lock-cloud-btn" id="btn-open-cloud-restore">☁️ 다른 기기에서 쓰던 낙서장 불러오기</button>
+        <button type="button" class="btn btn-secondary lock-cloud-btn" id="btn-open-cloud-restore">☁️ 다른 기기에서 쓰던 털업털업 불러오기</button>
       </div>
 
       <div class="lock-footer-actions hidden" id="lock-remote-cancel-wrap">
@@ -1815,7 +1815,7 @@
       <div class="sidebar-header">
         <div class="workspace-brand">
           <span>🔒</span>
-          <span>비밀 낙서장</span>
+          <span>털업털업</span>
         </div>
         <button type="button" class="btn-ghost btn-sm" id="btn-sidebar-close" title="사이드바 접기" aria-label="사이드바 접기">«</button>
       </div>
@@ -2024,15 +2024,15 @@
   </div>
 
   <!-- =========================================================
-       모달: 새 기기에서 다른 기기 낙서장 불러오기
+       모달: 새 기기에서 다른 기기 털업털업 불러오기
        ========================================================= -->
   <div class="modal-backdrop hidden" id="modal-cloud-restore">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-cloud-restore-title">
       <div class="modal-header">
-        <h2 class="modal-title" id="modal-cloud-restore-title">☁️ 다른 기기에서 낙서장 불러오기</h2>
+        <h2 class="modal-title" id="modal-cloud-restore-title">☁️ 다른 기기에서 털업털업 불러오기</h2>
         <button type="button" class="modal-close" data-close-modal="modal-cloud-restore" aria-label="닫기">✕</button>
       </div>
-      <p class="modal-desc">Supabase 연결 정보와 동기화 계정을 입력하면 서버에 저장된 암호화 낙서장을 가져와요.</p>
+      <p class="modal-desc">Supabase 연결 정보와 동기화 계정을 입력하면 서버에 저장된 암호화 털업털업을 가져와요.</p>
 
       <form id="cloud-restore-form" autocomplete="off">
         <div class="form-group">
@@ -2746,7 +2746,7 @@
           blocks: [
             createBlock('callout', {
               calloutIcon: '💡',
-              html: '<strong>비밀 낙서장</strong>에 오신 것을 환영해요! 모든 메모는 브라우저 안에서 암호화되어 저장되며, 5분간 조작이 없으면 자동으로 잠겨요.'
+              html: '<strong>털업털업</strong>에 오신 것을 환영해요! 모든 메모는 브라우저 안에서 암호화되어 저장되며, 5분간 조작이 없으면 자동으로 잠겨요.'
             }),
             createBlock('heading2', { html: '빠른 블록 입력 (슬래시 &amp; 마크다운)' }),
             createBlock('bulleted_list', { html: '빈 줄에서 <code>/</code> 를 입력하면 블록 종류 메뉴가 열려요. (방향키 + Enter로 선택, 글자 입력으로 필터)' }),
@@ -3955,7 +3955,7 @@
 
         if (lockMode === 'create') {
           lockTitle.textContent = '비밀번호 만들기';
-          lockSubtitle.textContent = '처음 실행했어요. 낙서장을 지킬 비밀번호를 만들어 주세요.';
+          lockSubtitle.textContent = '처음 실행했어요. 털업털업을 지킬 비밀번호를 만들어 주세요.';
           lockPasswordLabel.textContent = '새 비밀번호';
           lockConfirmGroup.classList.remove('hidden');
           lockPasswordConfirm.required = true;
@@ -3963,7 +3963,7 @@
           lockCloudRestoreWrap.classList.remove('hidden');
         } else if (lockMode === 'unlock-remote') {
           lockTitle.textContent = '일기 비밀번호 입력';
-          lockSubtitle.textContent = '서버에서 암호화된 낙서장을 찾았어요. 일기 비밀번호를 입력해 주세요.';
+          lockSubtitle.textContent = '서버에서 암호화된 털업털업을 찾았어요. 일기 비밀번호를 입력해 주세요.';
           lockPasswordLabel.textContent = '일기 비밀번호';
           lockConfirmGroup.classList.add('hidden');
           lockPasswordConfirm.required = false;
@@ -4113,7 +4113,7 @@
 
         if (lockMode === 'unlock-remote' && pendingRemoteVault) {
           lockSubmitBtn.disabled = true;
-          lockSubmitBtn.textContent = '서버 낙서장 복호화 중...';
+          lockSubmitBtn.textContent = '서버 털업털업 복호화 중...';
           try {
             const result = await decryptVaultPayload(pendingRemoteVault, password);
             const normalized = normalizeVaultData(result.data);
@@ -4135,7 +4135,7 @@
             enterUnlockedApp({ skipInitialSync: true });
             setSaveStatus('저장됨', true);
             setSyncStatus('synced');
-            showToast('다른 기기의 낙서장을 불러왔어요.');
+            showToast('다른 기기의 털업털업을 불러왔어요.');
           } catch (_) {
             lockError.textContent = '비밀번호가 틀렸어요';
             lockPasswordInput.select();
@@ -4722,7 +4722,7 @@
         if (!page || page.trashed) {
           pageView.classList.add('hidden');
           emptyState.classList.remove('hidden');
-          topbarBreadcrumb.textContent = '비밀 낙서장';
+          topbarBreadcrumb.textContent = '털업털업';
           return;
         }
 
@@ -6219,7 +6219,7 @@
         }
       }
 
-      // 새 기기에서 다른 기기 낙서장 불러오기 핸들러
+      // 새 기기에서 다른 기기 털업털업 불러오기 핸들러
       function openCloudRestoreModal() {
         const cfg = readSyncConfig();
         crUrlInput.value = cfg ? cfg.url : '';
@@ -6266,14 +6266,14 @@
               data: remoteRow.data,
               rev: Number(remoteRow.rev) || 1
             };
-            showLockScreen('서버에서 암호화된 낙서장을 찾았어요. 일기 비밀번호를 입력해 주세요.');
+            showLockScreen('서버에서 암호화된 털업털업을 찾았어요. 일기 비밀번호를 입력해 주세요.');
           } else {
             // 서버에 vault가 없음 -> 일반 "비밀번호 만들기"로 진행 후 첫 업로드
             pendingRemoteVault = null;
-            showLockScreen('서버에 저장된 낙서장이 아직 없어요. 일기 비밀번호를 만들면 자동으로 첫 업로드가 진행돼요.');
+            showLockScreen('서버에 저장된 털업털업이 아직 없어요. 일기 비밀번호를 만들면 자동으로 첫 업로드가 진행돼요.');
           }
         } catch (err) {
-          crMessage.textContent = err && err.message ? err.message : '서버에서 낙서장을 확인하지 못했어요.';
+          crMessage.textContent = err && err.message ? err.message : '서버에서 털업털업을 확인하지 못했어요.';
           crMessage.className = 'modal-message error';
         } finally {
           crSubmitBtn.disabled = false;
